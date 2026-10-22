@@ -9,8 +9,10 @@ test('catalog offers every lesson and separates general learning from the curren
   for (const lesson of STRATEGIES) assert.ok(html.includes(`data-strategy-id="${lesson.id}"`));
   assert.match(html, /не анализирует вашу партию/);
   assert.match(html, /не добавляет подсказок/);
-  assert.match(html, /Easy.*Лёгкий/);
-  assert.match(html, /Notes.*Заметки/);
+  assert.match(html, /уровень «Лёгкий»/);
+  assert.match(html, /Кнопка «Заметки»/);
+  assert.match(html, /нажмите «Продолжить игру»/);
+  assert.doesNotMatch(html, /Resume game|\bEasy\b|\bNotes\b/, 'help must not refer to buttons that no longer exist');
   assert.match(html, /lang="ru"/);
   assert.match(html, /id="strategy-keyboard"/);
 });

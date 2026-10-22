@@ -7,6 +7,8 @@ import json
 
 PROFILE = 'extreme-sudoku.profile.v1'
 ACTIVITY = 'extreme-sudoku.activity.v1'
+# Level names as the player sees them. The keys are the stored values (database, data-difficulty) and stay English.
+RU_LEVEL = {'Easy': 'Лёгкий', 'Medium': 'Средний', 'Hard': 'Сложный', 'Expert': 'Эксперт', 'Extreme': 'Экстрим', 'Ultra Extreme': 'Ультраэкстрим'}
 
 
 def run_player_checks(browser, origin, engine, results, h):
@@ -98,11 +100,14 @@ def run_player_checks(browser, origin, engine, results, h):
         current = h.saved(page)
         puzzle = next(p for p in h.PRODUCTION['puzzles'] if p['id'] == current['puzzleId'])
         h.check(puzzle['difficulty'] == difficulty, f'wrong {difficulty} selection')
+        h.check(page.locator('#difficulty').inner_text() == RU_LEVEL[difficulty], f'{difficulty}: badge does not show its Russian level name')
         page.locator('#cert-badge').click()
         details = page.locator('#sheet-content').inner_text()
-        h.check(puzzle['id'] in details and difficulty in details, 'details describe another puzzle')
-        if difficulty != 'Extreme':
-            h.check('Certified Extreme' not in details, 'standard puzzle claims Extreme certification')
+        h.check(puzzle['id'] in details and RU_LEVEL[difficulty] in details, 'details describe another puzzle')
+        if difficulty in ('Extreme', 'Ultra Extreme'):
+            h.check(f'Уровень «{RU_LEVEL[difficulty]}» подтверждён' in details, 'certified puzzle lacks its certification line')
+        else:
+            h.check('сертифи' not in details.lower(), 'standard puzzle claims Extreme certification')
         h.modal_fits(page)
         page.locator('#close-sheet').click()
         index = puzzle['puzzle'].index('0')
@@ -182,7 +187,7 @@ def run_player_checks(browser, origin, engine, results, h):
     h.modal_fits(page)
     page.screenshot(path=str(h.ARTIFACTS / f'{engine}-completion.png'), full_page=True)
     page.locator('#result-stats').click()
-    h.check('1 recorded completions' in page.locator('#sheet-content').inner_text(), 'statistics omit completion')
+    h.check('Записано завершений: 1' in page.locator('#sheet-content').inner_text(), 'statistics omit completion')
     for width, height in ((320, 568), (844, 390), (810, 1080)):
         page.set_viewport_size({'width': width, 'height': height})
         h.modal_fits(page)
@@ -192,7 +197,7 @@ def run_player_checks(browser, origin, engine, results, h):
     page.locator('#home-new').wait_for()
     h.check(page.locator(f'[data-continue="{puzzle["id"]}"]').count() == 0, 'completed game appears unfinished')
     page.locator('#home-stats').click()
-    h.check('1 recorded completions' in page.locator('#sheet-content').inner_text(), 'reload double-counted completion')
+    h.check('Записано завершений: 1' in page.locator('#sheet-content').inner_text(), 'reload double-counted completion')
     h.check(len(activity(page)['results']) == 2, 'attempt history changed on reload')
     ctx.close()
     passed('reveal-undo-restart-attempt-history-completion-idempotent-statistics-layout')
@@ -257,8 +262,8 @@ def run_player_checks(browser, origin, engine, results, h):
     profile(page)
     page.locator('#home-stats').click()
     text = page.locator('#sheet-content').inner_text()
-    h.check('1 recorded completions' in text and 'Date unknown' in text and 'legacy / mixed time' in text, 'legacy details fabricated or completion lost')
-    h.check('No comparable active-time records yet' in text, 'legacy completion became an active-time record')
+    h.check('Записано завершений: 1' in text and 'Дата неизвестна' in text and 'старый или смешанный учёт времени' in text, 'legacy details fabricated or completion lost')
+    h.check('Пока нет сопоставимых рекордов активного времени' in text, 'legacy completion became an active-time record')
     h.check(page.evaluate("localStorage.getItem('extreme-sudoku.game.v1')") is None, 'legacy source not removed after successful migration')
     ctx.close()
     passed('legacy-completion-migration-unknown-metadata-no-new-time-record')

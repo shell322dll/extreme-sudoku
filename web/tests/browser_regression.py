@@ -323,6 +323,35 @@ def functional_checks(page, origin, results, engine):
     check(saved(page)['values'][peer] == value and value not in saved(page)['notes'][index], 'peer auto-remove failed')
     page.keyboard.press('Control+z')
     check(saved(page)['values'][peer] == 0 and saved(page)['notes'][index] == list(range(1, 10)), 'atomic undo failed')
+
+    # Non-Latin layouts (Russian: N is 'т', Z is 'я') report the layout letter in `key`, so the shortcuts follow the physical `code`.
+    # The events go to the selected cell: the handler calls event.target.closest(), which `document` does not have.
+    # State here: the peer cell is selected and empty, notes mode is off.
+    def layout_key(**init):
+        page.evaluate("(init) => document.querySelector('.cell.selected').dispatchEvent(new KeyboardEvent('keydown', {bubbles: true, cancelable: true, ...init}))", init)
+
+    layout_key(key='т', code='KeyN')
+    check(saved(page)['notesMode'] is True, 'Russian-layout N did not turn notes on')
+    layout_key(key='Т', code='KeyN')
+    check(saved(page)['notesMode'] is False, 'Russian-layout capital N did not turn notes off')
+    page.keyboard.press(str(value))
+    check(saved(page)['values'][peer] == value, 'digit was not placed before the Russian-layout undo')
+    layout_key(key='я', code='KeyZ', ctrlKey=True)
+    check(saved(page)['values'][peer] == 0 and saved(page)['notes'][index] == list(range(1, 10)), 'Russian-layout Ctrl+Z did not undo')
+    # Latin layouts type their own characters on these physical keys, and those characters are not shortcuts:
+    # Dvorak's ';' on Z (Ctrl+; must not undo) and BÉPO's '’' on N (it must not toggle notes).
+    page.keyboard.press(str(value))
+    check(saved(page)['values'][peer] == value, 'digit was not placed before the Latin-layout checks')
+    layout_key(key=';', code='KeyZ', ctrlKey=True)
+    check(saved(page)['values'][peer] == value, 'Dvorak Ctrl+; on the Z key undid a move')
+    layout_key(key='à', code='KeyZ', ctrlKey=True)
+    check(saved(page)['values'][peer] == value, 'BEPO Ctrl+a-grave on the Z key undid a move')
+    layout_key(key='’', code='KeyN')
+    check(saved(page)['notesMode'] is False, 'BEPO apostrophe on the N key toggled notes')
+    page.keyboard.press('Control+z')
+    check(saved(page)['values'][peer] == 0 and saved(page)['notes'][index] == list(range(1, 10)), 'undo after the Latin-layout checks failed')
+    results['checks'].append({'browser': engine, 'test': 'russian-layout-notes-undo-shortcuts', 'status': 'passed'})
+
     cell(index).tap()
     page.keyboard.press('ArrowRight')
     check(saved(page)['selectedCell'] == index + 1, 'arrow navigation failed')

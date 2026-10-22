@@ -3,6 +3,7 @@ import { loadProductionPuzzles, certificationLabel, hardestStep, DIFFICULTIES } 
 import { loadSave, saveGame, loadSettings, saveSettings, startedPuzzleIds, loadProfile, saveProfile, normalizeProfile, PREPARATIONS, migratePlayerData, savedGames, playerStatistics, restartSummary } from './lib/storage.js';
 import { nextPuzzle } from './lib/selection.js';
 import { openStrategyLibrary } from './lib/strategy-help.js';
+import { THEME_LABELS, difficultyLabel, preparationLabel, errorModeLabel, tierLabel, techniqueLabel, plural, cellName, cellOf, cellShort, formatRating, formatNumber, formatDateTime } from './lib/labels.js';
 
 const MESSAGES = Object.freeze({
   loadFailed: 'Не удалось загрузить базу Sudoku. Попробуйте обновить страницу.',
@@ -40,7 +41,8 @@ const timeString = (seconds) => {
   if (time >= 3600) parts.unshift(Math.floor(time / 3600));
   return parts.map((part) => String(part).padStart(2, '0')).join(':');
 };
-const coordinate = (index) => `r${Math.floor(index / 9) + 1}c${index % 9 + 1}`;
+// The badge shows only the level name; the certified wording lives in its aria-label and in the result texts.
+const levelTitle = (puzzle) => `${certificationLabel(puzzle) ? 'Сертифицированный уровень' : 'Уровень'} «${difficultyLabel(puzzle.difficulty)}»`;
 
 function applyTheme() {
   const theme = game?.state.settings.theme || settings.theme || 'system';
@@ -55,7 +57,7 @@ function announce(message) { $('#announcement').textContent = message; }
 function storageFailure() {
   storageAvailable = false;
   $('#storage-warning').hidden = false;
-  $('#storage-warning').textContent = 'Progress could not be saved. Keep this tab open and allow site storage. New games and restarts are unavailable until saving works.';
+  $('#storage-warning').textContent = 'Не удалось сохранить прогресс. Не закрывайте вкладку и разрешите сайту хранить данные. Новые игры и перезапуск пока недоступны.';
 }
 function persist() {
   clearTimeout(persistTimer);
@@ -63,7 +65,7 @@ function persist() {
   storageAvailable = saveGame(game.snapshot());
   if (!storageAvailable) storageFailure();
   else $('#storage-warning').hidden = true;
-  $('#save-status').textContent = storageAvailable ? 'Saved on this device' : 'Progress cannot be saved';
+  $('#save-status').textContent = storageAvailable ? 'Сохранено на устройстве' : 'Прогресс не сохраняется';
   return storageAvailable;
 }
 // Selection taps only move the cursor: defer the (large) save so a tap stays instant. Flushed when hidden.
@@ -98,7 +100,7 @@ for (let digit = 1; digit <= 9; digit++) {
   button.className = 'number-button';
   button.dataset.digit = digit;
   button.textContent = digit;
-  button.setAttribute('aria-label', `Enter ${digit}`);
+  button.setAttribute('aria-label', `Ввести ${digit}`);
   button.addEventListener('click', () => act(() => game.input(digit)));
   numberButtons.push(button);
   $('#number-pad').append(button);
@@ -121,27 +123,26 @@ function render() {
     cell.tabIndex = index === selectedCell ? 0 : -1;
     cell.setAttribute('aria-selected', String(index === selectedCell));
     cell.setAttribute('aria-readonly', String(given));
-    const detail = value ? `${given ? 'given ' : ''}${value}${wrong ? ', incorrect' : ''}` : notes[index].length ? `notes ${notes[index].join(', ')}` : 'empty';
-    cell.setAttribute('aria-label', `Row ${row + 1}, column ${column + 1}, ${detail}`);
+    const detail = value ? `${given ? 'исходная цифра' : 'цифра'} ${value}${wrong ? ', неверно' : ''}` : notes[index].length ? `заметки ${notes[index].join(', ')}` : 'пусто';
+    cell.setAttribute('aria-label', `${cellName(index)}, ${detail}`);
     const content = value ? String(value) : notes[index].length ? `<span class="pencil-grid" aria-hidden="true">${Array.from({ length: 9 }, (_, n) => `<span>${notes[index].includes(n + 1) ? n + 1 : ''}</span>`).join('')}</span>` : '';
     if (cell.innerHTML !== content) cell.innerHTML = content;
   });
-  $('#difficulty').textContent = puzzle.difficulty;
-  $('#cert-prefix').hidden = !certificationLabel(puzzle);
-  $('#cert-badge').setAttribute('aria-label', `${certificationLabel(puzzle) ?? puzzle.difficulty}. Show puzzle details`);
-  $('#clues').textContent = `${puzzle.clues} clues`;
+  $('#difficulty').textContent = difficultyLabel(puzzle.difficulty);
+  $('#cert-badge').setAttribute('aria-label', `${levelTitle(puzzle)}. Открыть сведения о задаче`);
+  $('#clues').textContent = `${puzzle.clues} ${plural(puzzle.clues, 'цифра', 'цифры', 'цифр')}`;
   $('#timer').textContent = timeString(game.elapsedSeconds());
-  $('#mistakes').textContent = game.state.settings.errorMode === 'off' ? 'Mistake check off' : `Mistakes ${mistakes}`;
+  $('#mistakes').textContent = game.state.settings.errorMode === 'off' ? 'Без проверки ошибок' : `Ошибки: ${mistakes}`;
   $('#notes-button').setAttribute('aria-pressed', String(notesMode));
-  $('#notes-label').textContent = notesMode ? 'Notes on' : 'Notes';
-  $('#input-mode').textContent = status === 'completed' ? 'Solved!' : notesMode ? 'Pencil notes are on' : 'Enter a number';
-  $('#selection-label').textContent = `r${selectedRow + 1} · c${selectedColumn + 1}`;
+  $('#notes-label').textContent = notesMode ? 'Заметки вкл.' : 'Заметки';
+  $('#input-mode').textContent = status === 'completed' ? 'Решено!' : notesMode ? 'Режим заметок' : 'Введите цифру';
+  $('#selection-label').textContent = cellShort(selectedCell);
   $('#number-pad').classList.toggle('notes-active', notesMode);
   const paused = status === 'paused';
   $('#pause-overlay').hidden = !paused;
   $('#board').style.visibility = paused ? 'hidden' : '';
   $('#board').inert = paused;
-  $('#pause-button').setAttribute('aria-label', paused ? 'Resume game' : 'Pause game');
+  $('#pause-button').setAttribute('aria-label', paused ? 'Продолжить игру' : 'Поставить на паузу');
   $('#pause-button').innerHTML = paused ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7V5Z"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14M15 5v14"/></svg>';
   $('#pause-button').disabled = status === 'completed';
   $('#undo-button').disabled = status !== 'playing' || history.length === 0;
@@ -153,7 +154,7 @@ function render() {
     const completed = values.filter((value, i) => value === digit && value === Number(puzzle.solution[i])).length === 9;
     button.classList.toggle('complete', completed);
     button.disabled = status !== 'playing';
-    button.setAttribute('aria-label', `${notesMode ? 'Toggle note' : 'Enter'} ${digit}${completed ? ', all nine placed correctly' : ''}`);
+    button.setAttribute('aria-label', `${notesMode ? 'Переключить заметку' : 'Ввести'} ${digit}${completed ? ', все девять расставлены верно' : ''}`);
   });
   applyTheme();
 }
@@ -164,7 +165,7 @@ function act(action) {
   persist();
   if (game.state.status === 'completed' && !completionShown) {
     completionShown = true;
-    announce('Puzzle solved!');
+    announce('Задача решена!');
     showCompletion();
   }
 }
@@ -177,8 +178,7 @@ function openSheet(title, content, opener, { strategy = false } = {}) {
   }
   $('#sheet-title').textContent = title;
   sheet.classList.toggle('strategy-sheet', strategy);
-  sheet.lang = strategy ? 'ru' : 'en';
-  $('#close-sheet').setAttribute('aria-label', strategy ? 'Закрыть справку' : 'Close dialog');
+  $('#close-sheet').setAttribute('aria-label', strategy ? 'Закрыть справку' : 'Закрыть окно');
   sheetContent.innerHTML = content;
   if (!sheet.open) sheet.showModal();
   sheet.scrollTop = 0;
@@ -203,7 +203,7 @@ sheet.addEventListener('click', (event) => {
 });
 
 function showMenu(event) {
-  openSheet('Game', `<div class="menu-list"><button data-menu="home">My games & profile</button><button data-menu="new">New Game <span aria-hidden="true">↗</span></button><button data-menu="stats">Statistics & history</button>${game ? `${game.state.status !== 'completed' ? '<button data-menu="restart">Restart this puzzle</button>' : ''}<button data-menu="settings">Settings</button><button data-menu="details">Puzzle Details</button>` : ''}<button data-menu="strategies" lang="ru">Помощь: способы решения</button><button data-menu="help" lang="ru">Управление и клавиатура</button></div>`, event?.currentTarget);
+  openSheet('Меню', `<div class="menu-list"><button data-menu="home">Мои игры и профиль</button><button data-menu="new">Новая игра <span aria-hidden="true">↗</span></button><button data-menu="stats">Статистика и история</button>${game ? `${game.state.status !== 'completed' ? '<button data-menu="restart">Начать задачу заново</button>' : ''}<button data-menu="settings">Настройки</button><button data-menu="details">О задаче</button>` : ''}<button data-menu="strategies" lang="ru">Помощь: способы решения</button><button data-menu="help" lang="ru">Управление и клавиатура</button></div>`, event?.currentTarget);
   sheetContent.querySelectorAll('[data-menu]').forEach((button) => button.addEventListener('click', () => ({ home: showHome, new: showNewGame, stats: showStatistics, restart: showRestart, settings: showSettings, details: showDetails, help: showHelp, strategies: showStrategies })[button.dataset.menu]()));
 }
 
@@ -244,10 +244,10 @@ function showNewGame(event) {
   const counts = Object.fromEntries(DIFFICULTIES.map((difficulty) => [difficulty, remaining.filter((puzzle) => puzzle.difficulty === difficulty).length]));
   const recommended = PREPARATIONS[loadProfile().preparation];
   let chosen = offered.includes(recommended) ? recommended : offered[0];
-  openSheet('New Game', `<p>Recommended for your preparation: <strong>${escapeHTML(recommended)}</strong>. You can choose any available level.</p><p class="small-print">Only puzzles you have never started appear here. Your unfinished games stay saved.</p><div class="difficulty-list">${offered.map((difficulty) => `<button class="difficulty-choice" data-difficulty="${escapeHTML(difficulty)}" aria-pressed="${difficulty === chosen}"><strong>${escapeHTML(difficulty)}</strong><span>${counts[difficulty]} new</span></button>`).join('')}</div><p id="exhausted-message" role="status"></p><div class="dialog-actions"><button id="continue-games" class="secondary">My unfinished games</button><button id="start-game" class="primary">Start puzzle</button></div>`, event?.currentTarget);
+  openSheet('Новая игра', `<p>Для вашей подготовки рекомендуем уровень <strong>«${escapeHTML(difficultyLabel(recommended))}»</strong>. Можно выбрать любой доступный уровень.</p><p class="small-print">Здесь только задачи, которые вы ещё не начинали. Незавершённые партии остаются сохранёнными.</p><div class="difficulty-list">${offered.map((difficulty) => `<button class="difficulty-choice" data-difficulty="${escapeHTML(difficulty)}" aria-pressed="${difficulty === chosen}"><strong>${escapeHTML(difficultyLabel(difficulty))}</strong><span>${counts[difficulty]} ${plural(counts[difficulty], 'новая', 'новые', 'новых')}</span></button>`).join('')}</div><p id="exhausted-message" role="status"></p><div class="dialog-actions"><button id="continue-games" class="secondary">Мои игры</button><button id="start-game" class="primary">Начать игру</button></div>`, event?.currentTarget);
   const refresh = () => {
     $('#start-game').disabled = !counts[chosen];
-    $('#exhausted-message').textContent = counts[chosen] ? '' : 'No new puzzles at this level yet. Choose another level or continue an unfinished game.';
+    $('#exhausted-message').textContent = counts[chosen] ? '' : 'На этом уровне пока нет новых задач. Выберите другой уровень или продолжите незавершённую партию.';
   };
   refresh();
   $('#continue-games').addEventListener('click', showHome);
@@ -261,7 +261,7 @@ function showNewGame(event) {
     if (!choice) return;
     if (startGame(choice.puzzle, { fresh: true })) {
       cells[game.state.selectedCell].focus({ preventScroll: true });
-      announce(`New ${choice.puzzle.difficulty} puzzle. ${choice.puzzle.clues} clues.`);
+      announce(`Новая задача, уровень «${difficultyLabel(choice.puzzle.difficulty)}». Исходных цифр: ${choice.puzzle.clues}.`);
     }
   });
 }
@@ -269,17 +269,16 @@ function showNewGame(event) {
 function showRestart() {
   if (!writer || !game || game.state.status === 'completed') return;
   game.pause(); render(); persist();
-  openSheet('Start again?', '<p>This unfinished attempt will be archived. A new attempt of the same puzzle starts with empty entries, notes and time. The puzzle remains used and cannot appear as a new game.</p><div class="dialog-actions"><button id="cancel-restart" class="secondary">Keep playing</button><button id="confirm-restart" class="primary">Restart puzzle</button></div>');
+  openSheet('Начать заново?', '<p>Текущая незавершённая попытка сохранится в истории. Новая попытка этой задачи начнётся с пустыми клетками, без заметок и с нулевым временем. Задача по-прежнему будет считаться начатой и не появится среди новых.</p><div class="dialog-actions"><button id="cancel-restart" class="secondary">Играть дальше</button><button id="confirm-restart" class="primary">Начать заново</button></div>');
   $('#cancel-restart').addEventListener('click', closeSheet);
   $('#confirm-restart').addEventListener('click', () => {
     if (!writer || !persist()) { storageFailure(); return; }
-    if (startGame(game.state.puzzle, { fresh: true, restartedAttempt: game.snapshot() })) announce('New attempt started.');
+    if (startGame(game.state.puzzle, { fresh: true, restartedAttempt: game.snapshot() })) announce('Начата новая попытка.');
   });
 }
 
 function profileForm(profile = null) {
-  const labels = { beginner: 'Beginner', amateur: 'Amateur', experienced: 'Experienced', expert: 'Expert' };
-  return `<form id="profile-form" class="profile-form"><label for="player-name">Your name</label><input id="player-name" name="name" autocomplete="nickname" maxlength="64" required value="${escapeHTML(profile?.name ?? '')}" aria-describedby="profile-note"><label for="player-preparation">Sudoku preparation</label><select id="player-preparation" name="preparation" required><option value="">Choose your preparation</option>${Object.entries(labels).map(([value, label]) => `<option value="${value}" ${profile?.preparation === value ? 'selected' : ''}>${label} · recommended ${PREPARATIONS[value]}</option>`).join('')}</select><p id="profile-note" class="small-print">Use 1–32 characters for your name. Preparation suggests a starting level; every available level remains open.</p><p class="small-print">One profile, saved only in this browser. Clearing site data removes your profile, games and results. There is no account or sync between devices.</p><p id="profile-error" role="alert"></p><button id="save-profile" class="primary" type="submit">${profile ? 'Save profile' : 'Save and choose a puzzle'}</button></form>`;
+  return `<form id="profile-form" class="profile-form"><label for="player-name">Ваше имя</label><input id="player-name" name="name" autocomplete="nickname" maxlength="64" required value="${escapeHTML(profile?.name ?? '')}" aria-describedby="profile-note"><label for="player-preparation">Уровень подготовки</label><select id="player-preparation" name="preparation" required><option value="">Выберите уровень</option>${Object.keys(PREPARATIONS).map((value) => `<option value="${value}" ${profile?.preparation === value ? 'selected' : ''}>${preparationLabel(value)} · уровень «${difficultyLabel(PREPARATIONS[value])}»</option>`).join('')}</select><p id="profile-note" class="small-print">Имя — от 1 до 32 символов. Подготовка определяет рекомендуемый стартовый уровень; все доступные уровни остаются открытыми.</p><p class="small-print">Один профиль, который хранится только в этом браузере. При очистке данных сайта профиль, партии и результаты удалятся. Аккаунтов и синхронизации между устройствами нет.</p><p id="profile-error" role="alert"></p><button id="save-profile" class="primary" type="submit">${profile ? 'Сохранить профиль' : 'Сохранить и выбрать задачу'}</button></form>`;
 }
 
 function bindProfileForm() {
@@ -287,15 +286,15 @@ function bindProfileForm() {
     event.preventDefault();
     if (!writer) return;
     const profile = normalizeProfile({ name: $('#player-name').value, preparation: $('#player-preparation').value });
-    if (!profile) { $('#profile-error').textContent = 'Enter a name of 1–32 characters and choose your preparation.'; return; }
-    if (!saveProfile(profile)) { $('#profile-error').textContent = 'Your profile could not be saved. Allow storage for this site and try again.'; return; }
+    if (!profile) { $('#profile-error').textContent = 'Введите имя от 1 до 32 символов и выберите уровень подготовки.'; return; }
+    if (!saveProfile(profile)) { $('#profile-error').textContent = 'Не удалось сохранить профиль. Разрешите сайту хранить данные и попробуйте снова.'; return; }
     showHome();
   });
 }
 
 function showProfile() {
   if (game) { game.pause(); render(); persist(); }
-  openSheet('Your profile', profileForm(loadProfile()));
+  openSheet('Ваш профиль', profileForm(loadProfile()));
   bindProfileForm();
   $('#player-name').focus();
 }
@@ -312,17 +311,17 @@ function showHome() {
   const profile = loadProfile();
   $('#menu-button').disabled = !profile;
   if (!profile) {
-    $('#home').innerHTML = `<span class="eyebrow">YOUR PLACE TO THINK</span><h2>Welcome to Extreme Sudoku</h2><p>Create your local player profile before your first puzzle.</p><button id="home-strategy-help" class="secondary home-study-button" lang="ru" aria-haspopup="dialog">Помощь: как решать судоку</button>${profileForm()}`;
+    $('#home').innerHTML = `<span class="eyebrow">МЕСТО ДЛЯ РАЗДУМИЙ</span><h2>Добро пожаловать в Extreme Sudoku</h2><p>Перед первой задачей создайте локальный профиль игрока.</p><button id="home-strategy-help" class="secondary home-study-button" lang="ru" aria-haspopup="dialog">Помощь: как решать судоку</button>${profileForm()}`;
     bindProfileForm();
     $('#home-strategy-help').addEventListener('click', showStrategies);
     return;
   }
   const saves = savedGames().filter(saved => saved.status !== 'completed');
   const stats = playerStatistics();
-  $('#home').innerHTML = `<div class="home-heading"><div><span class="eyebrow">YOUR SUDOKU SPACE</span><h2>Hello, ${escapeHTML(profile.name)}</h2></div><button id="edit-profile" class="secondary">Edit profile</button></div><p class="small-print">${escapeHTML(profile.preparation)} · recommended ${PREPARATIONS[profile.preparation]}. Your progress stays in this browser.</p><div class="home-actions"><button id="home-new" class="primary">New Game</button><button id="home-stats" class="secondary">Statistics & history · ${stats.solved} solved</button></div><h3>Unfinished games</h3><p class="small-print">Opening a saved game keeps it paused until you press Resume.</p><div class="saved-list">${saves.length ? saves.map(saved => {
+  $('#home').innerHTML = `<div class="home-heading"><div><span class="eyebrow">ВАШ УГОЛОК СУДОКУ</span><h2>Здравствуйте, ${escapeHTML(profile.name)}</h2></div><button id="edit-profile" class="secondary">Изменить профиль</button></div><p class="small-print">Подготовка: ${escapeHTML(preparationLabel(profile.preparation))} · рекомендуем уровень «${escapeHTML(difficultyLabel(PREPARATIONS[profile.preparation]))}». Ваш прогресс хранится в этом браузере.</p><div class="home-actions"><button id="home-new" class="primary">Новая игра</button><button id="home-stats" class="secondary">Статистика · решено: ${stats.solved}</button></div><h3>Незавершённые партии</h3><p class="small-print">После открытия сохранённая партия остаётся на паузе, пока вы не нажмёте «Продолжить игру».</p><div class="saved-list">${saves.length ? saves.map(saved => {
     const puzzle = puzzles.find(item => item.id === saved.puzzleId);
-    return `<div class="saved-card"><div><strong>${escapeHTML(puzzle?.difficulty ?? saved.difficulty ?? 'Unavailable puzzle')}</strong><p>${escapeHTML(saved.puzzleId)}</p><span class="small-print">${timeString((saved.elapsedMs ?? 0) / 1000)}${saved.timingMode !== 'active-v1' ? ' · includes legacy time' : ' active time'}</span></div><button class="secondary" data-continue="${escapeHTML(saved.puzzleId)}" ${puzzle ? '' : 'disabled'}>${puzzle ? 'Continue' : 'Unavailable'}</button></div>`;
-  }).join('') : '<p>No unfinished games. Choose a new puzzle when you are ready.</p>'}</div>`;
+    return `<div class="saved-card"><div><strong>${escapeHTML(difficultyLabel(puzzle?.difficulty ?? saved.difficulty) ?? 'Задача недоступна')}</strong><p>${escapeHTML(saved.puzzleId)}</p><span class="small-print">${timeString((saved.elapsedMs ?? 0) / 1000)}${saved.timingMode !== 'active-v1' ? ' · включая время старого учёта' : ' · активное время'}</span></div><button class="secondary" data-continue="${escapeHTML(saved.puzzleId)}" ${puzzle ? '' : 'disabled'}>${puzzle ? 'Открыть' : 'Недоступна'}</button></div>`;
+  }).join('') : '<p>Незавершённых партий нет. Выберите новую задачу, когда будете готовы.</p>'}</div>`;
   $('#edit-profile').addEventListener('click', showProfile);
   $('#home-new').addEventListener('click', showNewGame);
   $('#home-stats').addEventListener('click', showStatistics);
@@ -340,21 +339,20 @@ function showHome() {
   }));
 }
 
-const modeLabel = mode => ({ immediate: 'Immediate checks', completion: 'Check when full', off: 'Checks off' })[mode] ?? 'Unknown checks';
 function showStatistics() {
   if (game) { game.pause(); render(); persist(); }
   const stats = playerStatistics();
   const history = [...stats.history].sort((a, b) => (b.completedAt ?? 0) - (a.completedAt ?? 0));
-  const date = value => Number.isFinite(value) ? new Date(value).toLocaleString() : 'Date unknown';
-  const resultTime = value => Number.isFinite(value) ? timeString(value / 1000) : 'Unknown';
-  const recordRows = Object.values(stats.records).map(result => `<tr><td>${escapeHTML(result.difficulty)}<small>${result.hintsUsed === 0 ? 'No reveals' : 'With reveals'} · ${modeLabel(result.errorModesUsed[0])} · ${result.autoNotesUsed ? 'auto notes' : 'manual notes'}</small></td><td>${resultTime(result.elapsedMs)}</td></tr>`).join('');
+  const date = value => Number.isFinite(value) ? formatDateTime(value) : 'Дата неизвестна';
+  const resultTime = value => Number.isFinite(value) ? timeString(value / 1000) : 'время неизвестно';
+  const recordRows = Object.values(stats.records).map(result => `<tr><td>${escapeHTML(difficultyLabel(result.difficulty) ?? 'Уровень неизвестен')}<small>${result.hintsUsed === 0 ? 'Без подсказок' : 'С подсказками'} · ${errorModeLabel(result.errorModesUsed[0])} · ${result.autoNotesUsed ? 'с автоудалением заметок' : 'без автоудаления заметок'}</small></td><td>${resultTime(result.elapsedMs)}</td></tr>`).join('');
   const levels = DIFFICULTIES.map(difficulty => {
     const completed = history.filter(result => result.status === 'completed' && result.difficulty === difficulty);
     if (!completed.length) return '';
     const active = completed.filter(result => result.timingMode === 'active-v1' && Number.isFinite(result.elapsedMs));
-    return `<tr><td>${escapeHTML(difficulty)}</td><td>${completed.length}</td><td>${active.length ? resultTime(active.reduce((sum, result) => sum + result.elapsedMs, 0) / active.length) : '—'}</td></tr>`;
+    return `<tr><td>${escapeHTML(difficultyLabel(difficulty))}</td><td>${completed.length}</td><td>${active.length ? resultTime(active.reduce((sum, result) => sum + result.elapsedMs, 0) / active.length) : '—'}</td></tr>`;
   }).join('');
-  openSheet('Statistics & history', `<div class="result-stats"><div><strong>${stats.solved}</strong><span>Unique puzzles solved</span></div><div><strong>${stats.noReveal}</strong><span>Completions without reveals</span></div><div><strong>${stats.inProgress}</strong><span>Unfinished</span></div></div><p class="small-print">${stats.completed} recorded completions. ${stats.legacyUnknown ? `${stats.legacyUnknown} older solved puzzle(s) have no detailed result. ` : ''}A reveal remains counted even after Undo.</p>${levels ? `<h3>By difficulty</h3><table class="history-table"><thead><tr><th>Level</th><th>Completed</th><th>Mean active time</th></tr></thead><tbody>${levels}</tbody></table>` : ''}<h3>Personal time records</h3><p class="small-print">Active time only. Records are separated by reveals, error-check mode and automatic notes. Mixed check modes and legacy timing are excluded. Mean times above include all assistance settings.</p>${recordRows ? `<table class="history-table"><thead><tr><th>Playing conditions</th><th>Best time</th></tr></thead><tbody>${recordRows}</tbody></table>` : '<p>No comparable active-time records yet.</p>'}<h3>Attempt history</h3><div class="history-list">${history.length ? history.map(result => `<article class="history-card"><strong>${escapeHTML(result.difficulty ?? 'Unknown level')} · ${result.status === 'completed' ? 'Solved' : 'Restarted'}</strong><p>${escapeHTML(result.puzzleId)}</p><p>${escapeHTML(date(result.completedAt))} · ${resultTime(result.elapsedMs)}${result.timingMode !== 'active-v1' ? ' (legacy / mixed time)' : ' active time'}</p><p class="small-print">Reveals: ${result.hintsUsed ?? 'unknown'} · Error counter: ${result.mistakes ?? 'unknown'}<br>${result.errorModesUsed.length ? result.errorModesUsed.map(modeLabel).join(' → ') : 'Earlier check modes unknown'} · Auto notes: ${result.autoNotesUsed == null ? 'unknown' : result.autoNotesUsed ? 'used' : 'off'}</p></article>`).join('') : '<p>Your completed attempts will appear here.</p>'}</div><p class="small-print">Error counters depend on check mode. Zero with checks off does not mean an error-free solution. All results are local to this browser.</p>`);
+  openSheet('Статистика и история', `<div class="result-stats"><div><strong>${stats.solved}</strong><span>Решено разных задач</span></div><div><strong>${stats.noReveal}</strong><span>Решено без подсказок</span></div><div><strong>${stats.inProgress}</strong><span>Не завершено</span></div></div><p class="small-print">Записано завершений: ${stats.completed}. ${stats.legacyUnknown ? `Старых решённых задач без подробного результата: ${stats.legacyUnknown}. ` : ''}Подсказка остаётся в счётчике даже после отмены хода.</p>${levels ? `<h3>По уровням сложности</h3><table class="history-table"><thead><tr><th>Уровень</th><th>Решено</th><th>Среднее активное время</th></tr></thead><tbody>${levels}</tbody></table>` : ''}<h3>Личные рекорды времени</h3><p class="small-print">Учитывается только активное время. Рекорды разделены по подсказкам, режиму проверки ошибок и автоудалению заметок. Партии со сменой режима проверки и со старым учётом времени не учитываются. Среднее время выше учитывает партии с любыми подсказками и настройками.</p>${recordRows ? `<table class="history-table"><thead><tr><th>Условия игры</th><th>Лучшее время</th></tr></thead><tbody>${recordRows}</tbody></table>` : '<p>Пока нет сопоставимых рекордов активного времени.</p>'}<h3>История попыток</h3><div class="history-list">${history.length ? history.map(result => `<article class="history-card"><strong>${escapeHTML(difficultyLabel(result.difficulty) ?? 'Уровень неизвестен')} · ${result.status === 'completed' ? 'Решено' : 'Начато заново'}</strong><p>${escapeHTML(result.puzzleId)}</p><p>${escapeHTML(date(result.completedAt))} · ${resultTime(result.elapsedMs)}${result.timingMode !== 'active-v1' ? ' (старый или смешанный учёт времени)' : ' (активное время)'}</p><p class="small-print">Подсказки: ${result.hintsUsed ?? 'неизвестно'} · Счётчик ошибок: ${result.mistakes ?? 'неизвестно'}<br>${result.errorModesUsed.length ? result.errorModesUsed.map(errorModeLabel).join(' → ') : 'Прежние режимы проверки неизвестны'} · Автоудаление заметок: ${result.autoNotesUsed == null ? 'неизвестно' : result.autoNotesUsed ? 'включалось' : 'выключено'}</p></article>`).join('') : '<p>Здесь появятся ваши завершённые попытки.</p>'}</div><p class="small-print">Счётчик ошибок зависит от режима проверки. Ноль при выключенной проверке не означает решения без ошибок. Все результаты хранятся только в этом браузере.</p>`);
 }
 
 function updateSettings(patch) {
@@ -365,7 +363,7 @@ function updateSettings(patch) {
 }
 function showSettings() {
   const current = game.state.settings;
-  openSheet('Make yourself comfortable', `<fieldset class="setting-group"><legend>Appearance</legend><div class="segmented">${['system', 'light', 'dark'].map((theme) => `<button data-theme-choice="${theme}" aria-pressed="${current.theme === theme}">${theme[0].toUpperCase() + theme.slice(1)}</button>`).join('')}</div></fieldset><fieldset class="setting-group"><legend>Check mistakes</legend><div class="segmented">${[['immediate', 'Immediately'], ['completion', 'When full'], ['off', 'Off']].map(([mode, label]) => `<button data-error-mode="${mode}" aria-pressed="${current.errorMode === mode}">${label}</button>`).join('')}</div><p class="small-print">Correctly completing the puzzle is recognized in every mode.</p></fieldset><div class="setting-toggle"><div><strong>Auto-remove notes</strong><p class="small-print">Clear matching notes in the row, column, and box when you enter a number.</p></div><button id="auto-notes" role="switch" aria-label="Auto-remove notes" aria-checked="${current.autoRemoveNotes}">${current.autoRemoveNotes ? 'On' : 'Off'}</button></div>`);
+  openSheet('Устраивайтесь поудобнее', `<fieldset class="setting-group"><legend>Тема</legend><div class="segmented">${Object.entries(THEME_LABELS).map(([theme, label]) => `<button data-theme-choice="${theme}" aria-pressed="${current.theme === theme}">${label}</button>`).join('')}</div></fieldset><fieldset class="setting-group"><legend>Проверка ошибок</legend><div class="segmented">${[['immediate', 'Сразу'], ['completion', 'В конце'], ['off', 'Выкл.']].map(([mode, label]) => `<button data-error-mode="${mode}" aria-pressed="${current.errorMode === mode}">${label}</button>`).join('')}</div><p class="small-print">Правильное решение засчитывается в любом режиме.</p></fieldset><div class="setting-toggle"><div><strong>Автоудаление заметок</strong><p class="small-print">При вводе цифры такие же заметки убираются из её строки, столбца и квадрата.</p></div><button id="auto-notes" role="switch" aria-label="Автоудаление заметок" aria-checked="${current.autoRemoveNotes}">${current.autoRemoveNotes ? 'Вкл.' : 'Выкл.'}</button></div>`);
   sheetContent.querySelectorAll('[data-theme-choice]').forEach((button) => button.addEventListener('click', () => {
     updateSettings({ theme: button.dataset.themeChoice });
     sheetContent.querySelectorAll('[data-theme-choice]').forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
@@ -377,7 +375,7 @@ function showSettings() {
   $('#auto-notes').addEventListener('click', (event) => {
     updateSettings({ autoRemoveNotes: !game.state.settings.autoRemoveNotes });
     event.currentTarget.setAttribute('aria-checked', String(game.state.settings.autoRemoveNotes));
-    event.currentTarget.textContent = game.state.settings.autoRemoveNotes ? 'On' : 'Off';
+    event.currentTarget.textContent = game.state.settings.autoRemoveNotes ? 'Вкл.' : 'Выкл.';
   });
 }
 
@@ -391,24 +389,24 @@ function showDetails(event) {
   const hardest = hardestStep(certification);
   const rating = numeric(puzzle.rating);
   const rows = [
-    ['Puzzle ID', puzzle.id],
-    ['Difficulty', puzzle.difficulty],
-    ['Certification', certificationLabel(puzzle)],
-    ['Verification', verification.status === 'VERIFIED' ? 'Verified logical solution' : null],
-    ['Clues', puzzle.clues],
-    ['Rating (project scale)', rating === null ? null : rating.toFixed(rating % 1 ? 2 : 0)],
-    ['Certified tier', text(certification.requiredTier)],
-    ['Hardest step in certified path', hardest ? `${hardest.technique} (${hardest.rating})` : null],
-    ['Hardest technique in verified path', certified ? null : text(puzzle.hardestTechnique)],
-    ['Solution steps', certified ? null : numeric(puzzle.solutionSteps)],
-    ['Genuine bottlenecks', numeric(certification.genuineBottlenecks)],
-    ['Certification version', text(certification.version)],
-    ['App version', appVersion],
+    ['ID задачи', puzzle.id],
+    ['Сложность', difficultyLabel(puzzle.difficulty)],
+    ['Сертификация', certified ? `Уровень «${difficultyLabel(puzzle.difficulty)}» подтверждён` : null],
+    ['Проверка', verification.status === 'VERIFIED' ? 'Логическое решение проверено' : null],
+    ['Исходные цифры', puzzle.clues],
+    ['Рейтинг (по шкале проекта)', rating === null ? null : formatRating(rating)],
+    ['Требуемый уровень приёмов', tierLabel(text(certification.requiredTier))],
+    ['Самый сложный шаг сертифицированного решения', hardest ? `${techniqueLabel(hardest.technique)}, рейтинг ${formatNumber(hardest.rating)}` : null],
+    ['Самый сложный приём проверенного решения', certified ? null : techniqueLabel(text(puzzle.hardestTechnique))],
+    ['Шагов в решении', certified ? null : numeric(puzzle.solutionSteps)],
+    ['Подтверждённые узкие места', numeric(certification.genuineBottlenecks)],
+    ['Версия сертификации', text(certification.version)],
+    ['Версия приложения', appVersion],
   ].filter(([, value]) => value != null);
   const techniques = Object.entries(isRecord(puzzle.techniques) ? puzzle.techniques : {}).filter(([, count]) => Number.isInteger(count) && count > 0);
-  const techniquesHTML = techniques.length ? `<h3>Techniques in the ${certified ? 'certified' : 'verified'} path</h3><ul class="techniques">${techniques.map(([name, count]) => `<li>${escapeHTML(name)} <span class="small-print">× ${escapeHTML(count)}</span></li>`).join('')}</ul>` : '';
-  const note = `${certified ? `<p lang="ru" class="certification-note">${MESSAGES.certificationNote}</p>` : '<p>Verified unique solution, logical solving and deterministic replay.</p>'}<p class="small-print">Rating is the Extreme Sudoku project's internal scale.</p>`;
-  openSheet('Puzzle Details', `${note}<dl class="details">${rows.map(([key, value]) => `<div><dt>${escapeHTML(key)}</dt><dd>${escapeHTML(value)}</dd></div>`).join('')}</dl>${techniquesHTML}`, event?.currentTarget);
+  const techniquesHTML = techniques.length ? `<h3>Приёмы ${certified ? 'сертифицированного' : 'проверенного'} решения</h3><ul class="techniques">${techniques.map(([name, count]) => `<li>${escapeHTML(techniqueLabel(name))} <span class="small-print">× ${escapeHTML(count)}</span></li>`).join('')}</ul>` : '';
+  const note = `${certified ? `<p lang="ru" class="certification-note">${MESSAGES.certificationNote}</p>` : '<p>Задача прошла проверку: решение единственное, находится логически и воспроизводится детерминированно.</p>'}<p class="small-print">Рейтинг указан по внутренней шкале проекта Extreme Sudoku.</p>`;
+  openSheet('О задаче', `${note}<dl class="details">${rows.map(([key, value]) => `<div><dt>${escapeHTML(key)}</dt><dd>${escapeHTML(value)}</dd></div>`).join('')}</dl>${techniquesHTML}`, event?.currentTarget);
 }
 
 function showHint(event) {
@@ -416,21 +414,20 @@ function showHint(event) {
   const canReveal = (i) => game.state.puzzle.puzzle[i] === '0' && game.state.values[i] !== Number(game.state.puzzle.solution[i]);
   if (!canReveal(index)) index = game.state.values.findIndex((_, i) => canReveal(i));
   if (index < 0) return;
-  openSheet('A little help?', `<p>Reveal the correct number in <strong>${coordinate(index)}</strong>?</p><p class="small-print">This is a basic reveal, not a logical technique hint. It counts as one hint and can be undone.</p><div class="dialog-actions"><button id="cancel-hint" class="secondary">Keep thinking</button><button id="confirm-hint" class="primary">Reveal one cell</button></div>`, event?.currentTarget);
+  openSheet('Нужна подсказка?', `<p>Открыть правильную цифру в клетке <strong>${cellOf(index)}</strong>?</p><p class="small-print">Это простое открытие цифры, а не объяснение логического приёма. Засчитывается как одна подсказка; ход можно отменить, но подсказка останется в счётчике.</p><div class="dialog-actions"><button id="cancel-hint" class="secondary">Ещё подумаю</button><button id="confirm-hint" class="primary">Открыть</button></div>`, event?.currentTarget);
   $('#cancel-hint').addEventListener('click', closeSheet);
   $('#confirm-hint').addEventListener('click', () => {
     closeSheet();
     game.select(index);
     hintedCell = index;
     act(() => game.reveal(index));
-    if (game.state.status !== 'completed') announce(`${coordinate(index)} revealed: ${game.state.values[index]}. One hint used.`);
+    if (game.state.status !== 'completed') announce(`Клетка ${cellOf(index)}: открыта цифра ${game.state.values[index]}. Использована одна подсказка.`);
   });
 }
 
 function showCompletion() {
   const { puzzle, mistakes, hintsUsed } = game.state;
-  const label = certificationLabel(puzzle) ?? puzzle.difficulty;
-  openSheet('Solved!', `<div class="result-mark" aria-hidden="true">✓</div><p class="result-summary"><strong>${escapeHTML(label)}</strong><br>${puzzle.clues} clues</p><div class="result-stats"><div><strong>${timeString(game.elapsedSeconds())}</strong><span>${game.state.timingMode === 'active-v1' ? 'Active time' : 'Legacy / mixed time'}</span></div><div><strong>${mistakes}</strong><span>Error counter</span></div><div><strong>${game.state.hintsKnown ? hintsUsed : '?'}</strong><span>Reveals</span></div></div><p class="small-print">${game.state.errorModesUsed.length ? game.state.errorModesUsed.map(modeLabel).join(' → ') : 'Earlier checks unknown'}. Error counts depend on the check mode.</p><div class="dialog-actions"><button id="result-details" class="secondary">Puzzle Details</button><button id="result-new" class="primary">New Game</button></div><div class="dialog-actions"><button id="result-stats" class="secondary">Statistics & history</button><button id="result-home" class="secondary">My games</button></div>`);
+  openSheet('Решено!', `<div class="result-mark" aria-hidden="true">✓</div><p class="result-summary"><strong>${escapeHTML(levelTitle(puzzle))}</strong><br>${puzzle.clues} ${plural(puzzle.clues, 'исходная цифра', 'исходные цифры', 'исходных цифр')}</p><div class="result-stats"><div><strong>${timeString(game.elapsedSeconds())}</strong><span>${game.state.timingMode === 'active-v1' ? 'Активное время' : 'Старый учёт времени'}</span></div><div><strong>${mistakes}</strong><span>Счётчик ошибок</span></div><div><strong>${game.state.hintsKnown ? hintsUsed : '?'}</strong><span>Подсказки</span></div></div><p class="small-print">${game.state.errorModesUsed.length ? game.state.errorModesUsed.map(errorModeLabel).join(' → ') : 'Прежние режимы проверки неизвестны'}. Счётчик ошибок зависит от режима проверки.</p><div class="dialog-actions"><button id="result-details" class="secondary">О задаче</button><button id="result-new" class="primary">Новая игра</button></div><div class="dialog-actions"><button id="result-stats" class="secondary">Статистика</button><button id="result-home" class="secondary">Мои игры</button></div>`);
   $('#result-new').addEventListener('click', showNewGame);
   $('#result-details').addEventListener('click', (event) => { reopenCompletion = true; showDetails(event); });
   $('#result-stats').addEventListener('click', showStatistics);
@@ -454,7 +451,7 @@ function showStrategies(event) {
 
 function showHelp(event, back = null) {
   if (!pauseForHelp()) return;
-  openSheet('Управление и клавиатура', `<div lang="ru">${back ? '<button id="strategy-controls-back" class="secondary">← К списку способов</button>' : '<button id="controls-strategies" class="secondary">Помощь: способы решения</button>'}<p>Выберите клетку и нажмите цифру на панели. Исходные цифры выделены жирным, введённые вами — зелёным. Notes («Заметки») включает запись кандидатов.</p><p>«Помощь» открывает учебные примеры без штрафа. «Открыть цифру» показывает ответ в одной клетке текущей партии и увеличивает счётчик подсказок.</p><dl class="details"><div><dt>Ввести цифру</dt><dd>1–9</dd></div><div><dt>Перейти к соседней клетке</dt><dd>Стрелки на клавиатуре</dd></div><div><dt>Включить или выключить заметки</dt><dd>N</dd></div><div><dt>Стереть</dt><dd>Delete / Backspace / 0</dd></div><div><dt>Отменить ход</dt><dd>Ctrl / ⌘ + Z</dd></div><div><dt>Закрыть окно</dt><dd>Escape</dd></div></dl><p class="small-print">Буквенные сочетания работают в английской раскладке. Прогресс сохраняется в этом браузере. Пока вы читаете, открытая партия на паузе. Чтобы вернуться к решению, закройте окно и нажмите Resume game («Продолжить игру»).</p></div>`, event?.currentTarget, { strategy: true });
+  openSheet('Управление и клавиатура', `<div lang="ru">${back ? '<button id="strategy-controls-back" class="secondary">← К списку способов</button>' : '<button id="controls-strategies" class="secondary">Помощь: способы решения</button>'}<p>Выберите клетку и нажмите цифру на панели. Исходные цифры выделены жирным, введённые вами — зелёным. Кнопка «Заметки» включает запись кандидатов.</p><p>«Помощь» открывает учебные примеры без штрафа. «Открыть цифру» показывает ответ в одной клетке текущей партии и увеличивает счётчик подсказок.</p><dl class="details"><div><dt>Ввести цифру</dt><dd>1–9</dd></div><div><dt>Перейти к соседней клетке</dt><dd>Стрелки на клавиатуре</dd></div><div><dt>Включить или выключить заметки</dt><dd>N (в русской раскладке — Т)</dd></div><div><dt>Стереть</dt><dd>Delete / Backspace / 0</dd></div><div><dt>Отменить ход</dt><dd>Ctrl / ⌘ + Z (в русской — Я)</dd></div><div><dt>Закрыть окно</dt><dd>Escape</dd></div></dl><p class="small-print">Буквенные сочетания работают и в русской раскладке. Прогресс сохраняется в этом браузере. Пока вы читаете, открытая партия на паузе. Чтобы вернуться к решению, закройте окно и нажмите «Продолжить игру».</p></div>`, event?.currentTarget, { strategy: true });
   if (back) $('#strategy-controls-back').addEventListener('click', back);
   else $('#controls-strategies').addEventListener('click', showStrategies);
 }
@@ -464,8 +461,8 @@ $('#strategy-help-button').addEventListener('click', showStrategies);
 $('#home-button').addEventListener('click', showHome);
 $('#desktop-new').addEventListener('click', showNewGame);
 $('#cert-badge').addEventListener('click', showDetails);
-$('#notes-button').addEventListener('click', () => { act(() => game.toggleNotes()); announce(game.state.notesMode ? 'Notes on' : 'Notes off'); });
-$('#undo-button').addEventListener('click', () => { act(() => game.undo()); announce('Last move undone.'); });
+$('#notes-button').addEventListener('click', () => { act(() => game.toggleNotes()); announce(game.state.notesMode ? 'Заметки включены' : 'Заметки выключены'); });
+$('#undo-button').addEventListener('click', () => { act(() => game.undo()); announce('Последний ход отменён.'); });
 $('#erase-button').addEventListener('click', () => act(() => game.erase()));
 $('#hint-button').addEventListener('click', showHint);
 $('#pause-button').addEventListener('click', () => act(() => game.state.status === 'paused' ? game.resume() : game.pause()));
@@ -473,11 +470,14 @@ $('#resume-button').addEventListener('click', () => { act(() => game.resume()); 
 document.addEventListener('keydown', (event) => {
   if (!writer || !game || sheet.open || game.state.status !== 'playing' || event.altKey || event.target.closest('input, textarea, select, [contenteditable="true"]')) return;
   const key = event.key.toLowerCase();
-  if ((event.ctrlKey || event.metaKey) && key === 'z' && !event.shiftKey) { event.preventDefault(); act(() => game.undo()); return; }
+  // Only a letter of a non-Latin script (Russian layout: N types 'т', Z types 'я') falls back to the physical key.
+  // Latin layouts match the typed character alone: Dvorak's ';' on Z and BÉPO's '’' on N are not shortcuts.
+  const letter = (latin, code) => key === latin || (/^\p{L}$/u.test(key) && !/^\p{Script=Latin}$/u.test(key) && event.code === code);
+  if ((event.ctrlKey || event.metaKey) && letter('z', 'KeyZ') && !event.shiftKey) { event.preventDefault(); act(() => game.undo()); return; }
   if (event.ctrlKey || event.metaKey) return;
   if (/^[1-9]$/.test(key)) { event.preventDefault(); act(() => game.input(Number(key))); }
   else if (['backspace', 'delete', '0'].includes(key)) { event.preventDefault(); act(() => game.erase()); }
-  else if (key === 'n') { event.preventDefault(); act(() => game.toggleNotes()); }
+  else if (letter('n', 'KeyN')) { event.preventDefault(); act(() => game.toggleNotes()); }
   else if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(key)) {
     event.preventDefault();
     const index = game.state.selectedCell;
