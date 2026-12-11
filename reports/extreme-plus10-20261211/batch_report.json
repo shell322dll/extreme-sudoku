@@ -1,0 +1,527 @@
+{
+  "kind": "phase9-batch-report",
+  "reportVersion": 2,
+  "counterDefinitions": "docs/DATA_FORMAT.md section 57",
+  "runId": "20261211T194426Z",
+  "finishedAt": "2026-12-11T19:54:17Z",
+  "command": [
+    "python",
+    "-m",
+    "generator",
+    "production-batch",
+    "--difficulty",
+    "Extreme",
+    "--seeds",
+    "26121201,26121202,26121203,26121204",
+    "--per-seed-count",
+    "12",
+    "--target-new",
+    "10",
+    "--min-clues",
+    "22",
+    "--max-clues",
+    "30",
+    "--minimal",
+    "--max-attempts",
+    "100000",
+    "--generation-seconds",
+    "600",
+    "--probe-seconds",
+    "15",
+    "--shortlist",
+    "24",
+    "--min-per-band",
+    "3",
+    "--runtime-budget",
+    "3600",
+    "--archive",
+    "data/research/extreme-plus10-20261211/candidates.json",
+    "--run-dir",
+    "data/research/extreme-plus10-20261211/run-01"
+  ],
+  "gitHead": null,
+  "python": "3.11.9",
+  "options": {
+    "seeds": [
+      26121201,
+      26121202,
+      26121203,
+      26121204
+    ],
+    "archive": "data\\research\\extreme-plus10-20261211\\candidates.json",
+    "run_dir": "data\\research\\extreme-plus10-20261211\\run-01",
+    "production": "data\\production\\puzzles.json",
+    "per_seed_count": 12,
+    "difficulty": "Extreme",
+    "min_clues": 22,
+    "max_clues": 30,
+    "minimal": true,
+    "generation_seconds": 600.0,
+    "max_attempts": 100000,
+    "probe_seconds": 15.0,
+    "shortlist": 24,
+    "target_new": 10,
+    "runtime_budget": 3600.0,
+    "resume": false,
+    "retry_timeouts": false,
+    "include_high": false,
+    "archive_attempt_rejections": true,
+    "slow_fraction": 0.25,
+    "run_id": null,
+    "bands": null,
+    "min_per_band": 3,
+    "reuse_archive": false
+  },
+  "runDir": "data\\research\\extreme-plus10-20261211\\run-01",
+  "archive": "data\\research\\extreme-plus10-20261211\\candidates.json",
+  "certificationConfigFingerprint": "bdf36558d8bce796429d3cd1abf393b0eadb08d4739ed7c1076817a58feed4e1",
+  "probeConfigFingerprint": "c97715cfb99bb29200e4e7ad8bb9352e0d515d61659f7e0c4b1c389a2a7b3e6f",
+  "algorithmFingerprint": "3ccb7aa047be7ecb90b09da5e40e080e99727c85970e94463b5d697169cee805",
+  "slowCertificateLimitSeconds": 15.0,
+  "perSeed": [
+    {
+      "seed": 26121201,
+      "generated": 155,
+      "unique": 153,
+      "rated": 153,
+      "deepRated": 44,
+      "reusedFromArchive": 0,
+      "extremeCandidates": 15,
+      "inBand30to35": 12,
+      "duplicatesInRun": 0,
+      "alreadyArchived": 0,
+      "eligible": 12,
+      "shortlisted": 8,
+      "probed": 4,
+      "probeCertified": 2,
+      "certificationAttempts": 4,
+      "certified": 2,
+      "inconclusive": 2,
+      "timeouts": 2,
+      "selected": 2,
+      "rejected": {
+        "CERTIFICATION_TIMEOUT": 2,
+        "NOT_SELECTED_TARGET_REACHED": 4,
+        "NOT_SHORTLISTED": 4,
+        "OUTSIDE_CLUE_RANGE": 2,
+        "OUT_OF_CONCLUSIVE_SCOPE": 3,
+        "TOO_EASY": 138
+      },
+      "rejectedByStage": {
+        "generation": 140,
+        "prefilter": 7,
+        "certification": 6
+      },
+      "generationYield": 0.012903225806451613,
+      "certificationYield": 0.5,
+      "fromCheckpoint": false,
+      "timedOut": false,
+      "complete": true,
+      "generationSeconds": 167.137
+    },
+    {
+      "seed": 26121202,
+      "generated": 165,
+      "unique": 163,
+      "rated": 163,
+      "deepRated": 36,
+      "reusedFromArchive": 0,
+      "extremeCandidates": 14,
+      "inBand30to35": 11,
+      "duplicatesInRun": 0,
+      "alreadyArchived": 0,
+      "eligible": 11,
+      "shortlisted": 5,
+      "probed": 3,
+      "probeCertified": 3,
+      "certificationAttempts": 3,
+      "certified": 3,
+      "inconclusive": 0,
+      "timeouts": 0,
+      "selected": 3,
+      "rejected": {
+        "NOT_SELECTED_TARGET_REACHED": 2,
+        "NOT_SHORTLISTED": 6,
+        "OUTSIDE_CLUE_RANGE": 2,
+        "OUT_OF_CONCLUSIVE_SCOPE": 3,
+        "TOO_EASY": 149
+      },
+      "rejectedByStage": {
+        "generation": 151,
+        "prefilter": 9,
+        "certification": 2
+      },
+      "generationYield": 0.01818181818181818,
+      "certificationYield": 1.0,
+      "fromCheckpoint": false,
+      "timedOut": false,
+      "complete": true,
+      "generationSeconds": 127.962
+    },
+    {
+      "seed": 26121203,
+      "generated": 116,
+      "unique": 115,
+      "rated": 115,
+      "deepRated": 26,
+      "reusedFromArchive": 0,
+      "extremeCandidates": 13,
+      "inBand30to35": 12,
+      "duplicatesInRun": 0,
+      "alreadyArchived": 0,
+      "eligible": 12,
+      "shortlisted": 6,
+      "probed": 3,
+      "probeCertified": 1,
+      "certificationAttempts": 3,
+      "certified": 1,
+      "inconclusive": 2,
+      "timeouts": 2,
+      "selected": 1,
+      "rejected": {
+        "CERTIFICATION_TIMEOUT": 2,
+        "NOT_SELECTED_TARGET_REACHED": 3,
+        "NOT_SHORTLISTED": 6,
+        "OUTSIDE_CLUE_RANGE": 1,
+        "OUT_OF_CONCLUSIVE_SCOPE": 1,
+        "TOO_EASY": 102
+      },
+      "rejectedByStage": {
+        "generation": 103,
+        "prefilter": 7,
+        "certification": 5
+      },
+      "generationYield": 0.008620689655172414,
+      "certificationYield": 0.3333333333333333,
+      "fromCheckpoint": false,
+      "timedOut": false,
+      "complete": true,
+      "generationSeconds": 111.409
+    },
+    {
+      "seed": 26121204,
+      "generated": 131,
+      "unique": 129,
+      "rated": 129,
+      "deepRated": 32,
+      "reusedFromArchive": 0,
+      "extremeCandidates": 12,
+      "inBand30to35": 12,
+      "duplicatesInRun": 0,
+      "alreadyArchived": 0,
+      "eligible": 12,
+      "shortlisted": 5,
+      "probed": 5,
+      "probeCertified": 4,
+      "certificationAttempts": 5,
+      "certified": 4,
+      "inconclusive": 1,
+      "timeouts": 1,
+      "selected": 4,
+      "rejected": {
+        "CERTIFICATION_TIMEOUT": 1,
+        "NOT_SHORTLISTED": 7,
+        "OUTSIDE_CLUE_RANGE": 2,
+        "TOO_EASY": 117
+      },
+      "rejectedByStage": {
+        "generation": 119,
+        "prefilter": 7,
+        "certification": 1
+      },
+      "generationYield": 0.030534351145038167,
+      "certificationYield": 0.8,
+      "fromCheckpoint": false,
+      "timedOut": false,
+      "complete": true,
+      "generationSeconds": 84.958
+    }
+  ],
+  "total": {
+    "generated": 567,
+    "unique": 560,
+    "rated": 560,
+    "deepRated": 138,
+    "reusedFromArchive": 0,
+    "extremeCandidates": 54,
+    "inBand30to35": 47,
+    "duplicatesInRun": 0,
+    "alreadyArchived": 0,
+    "eligible": 47,
+    "shortlisted": 24,
+    "probed": 15,
+    "probeCertified": 10,
+    "certificationAttempts": 15,
+    "certified": 10,
+    "inconclusive": 5,
+    "timeouts": 5,
+    "selected": 10,
+    "rejected": {
+      "CERTIFICATION_TIMEOUT": 5,
+      "NOT_SELECTED_TARGET_REACHED": 9,
+      "NOT_SHORTLISTED": 23,
+      "OUTSIDE_CLUE_RANGE": 7,
+      "OUT_OF_CONCLUSIVE_SCOPE": 7,
+      "TOO_EASY": 506
+    },
+    "rejectedByStage": {
+      "generation": 513,
+      "prefilter": 30,
+      "certification": 14
+    },
+    "generationYield": 0.01763668430335097,
+    "certificationYield": 0.6666666666666666,
+    "runtimeSeconds": {
+      "archive": 0.376,
+      "certification": 12.269,
+      "generation": 491.564,
+      "prefilter": 0.036,
+      "probe": 87.29,
+      "total": 591.665
+    }
+  },
+  "selected": [
+    {
+      "id": "puzzle-54548c2d2cd928f954b0",
+      "puzzle": "000096005015000004000001070000800040076150300030000000007900580800062000000000207",
+      "solution": "782496135315278694964531872591823746476159328238647951627914583853762419149385267",
+      "clues": 25,
+      "seed": 26121204,
+      "minimumRequiredRating": 30.0,
+      "status": "CERTIFIED_EXTREME",
+      "elapsed": 1.29,
+      "warnings": [
+        "technique profile cosine 0.985 with puzzle-71baaef268ddb2a3f064 (production), same clue count"
+      ]
+    },
+    {
+      "id": "puzzle-f67e733d4e07061848df",
+      "puzzle": "000700040030050000000003902090107480000030107000400000840000001006290000009074000",
+      "solution": "925718643634952718781643952593127486468539127172486539847365291356291874219874365",
+      "clues": 25,
+      "seed": 26121201,
+      "minimumRequiredRating": 35.0,
+      "status": "CERTIFIED_EXTREME",
+      "elapsed": 1.057,
+      "warnings": [
+        "technique profile cosine 0.983 with puzzle-edd4e82fc7facf42bc3f (production), same clue count",
+        "technique profile cosine 0.984 with puzzle-c5e583c43eb8668e92fa (production), same clue count"
+      ]
+    },
+    {
+      "id": "puzzle-ed9f14e8150e077d7a00",
+      "puzzle": "800060700000800092000001080007050200000000401200410030960000003170080000003200000",
+      "solution": "835962714741835692629741385417358269358629471296417538962174853174583926583296147",
+      "clues": 25,
+      "seed": 26121204,
+      "minimumRequiredRating": 30.0,
+      "status": "CERTIFIED_EXTREME",
+      "elapsed": 1.301,
+      "warnings": [
+        "technique profile cosine 0.986 with puzzle-71baaef268ddb2a3f064 (production), same clue count",
+        "technique profile cosine 0.982 with puzzle-524d16c2bf8075ff51c8 (production), same clue count",
+        "technique profile cosine 0.981 with puzzle-a1a131614d6198c412fa (production), same clue count",
+        "technique profile cosine 0.983 with puzzle-54548c2d2cd928f954b0 (selected), same clue count"
+      ]
+    },
+    {
+      "id": "puzzle-dd67a3a184af97f170c7",
+      "puzzle": "703090004000080600010504000060000800008000402052000000100240003000001000005007090",
+      "solution": "783196524524783619619524378961452837378619452452378961196245783837961245245837196",
+      "clues": 24,
+      "seed": 26121201,
+      "minimumRequiredRating": 30.0,
+      "status": "CERTIFIED_EXTREME",
+      "elapsed": 1.433,
+      "warnings": [
+        "technique profile cosine 0.994 with puzzle-5cd814e24669234cc64f (production), same clue count",
+        "technique profile cosine 0.988 with puzzle-82d7ba971f8d1d590d21 (production), same clue count"
+      ]
+    },
+    {
+      "id": "puzzle-72eb40659e354479925a",
+      "puzzle": "029008004000200007000104009040009000008010002950037000030000020000000460100000708",
+      "solution": "529378614416295387783164259641529873378416592952837146837641925295783461164952738",
+      "clues": 25,
+      "seed": 26121202,
+      "minimumRequiredRating": 30.0,
+      "status": "CERTIFIED_EXTREME",
+      "elapsed": 1.388,
+      "warnings": [
+        "technique profile cosine 0.984 with puzzle-71baaef268ddb2a3f064 (production), same clue count",
+        "technique profile cosine 0.996 with puzzle-ed9f14e8150e077d7a00 (selected), same clue count"
+      ]
+    },
+    {
+      "id": "puzzle-4b6267ee88bc96d55080",
+      "puzzle": "430010000907000300085302090000050400060020079000107050000000000300000680070006003",
+      "solution": "432719568917865324685342791791658432568423179243197856856234917324971685179586243",
+      "clues": 26,
+      "seed": 26121204,
+      "minimumRequiredRating": 30.0,
+      "status": "CERTIFIED_EXTREME",
+      "elapsed": 1.01,
+      "warnings": [
+        "technique profile cosine 0.981 with puzzle-ac4f3069cca33fecc1bc (production), same clue count"
+      ]
+    },
+    {
+      "id": "puzzle-2dd53b4252eb7a4b80ce",
+      "puzzle": "980000043000604000000890070600001000000050290000200700735900000000000964000000000",
+      "solution": "982517643157634829364892571629781435871453296543269718735946182218375964496128357",
+      "clues": 23,
+      "seed": 26121202,
+      "minimumRequiredRating": 30.0,
+      "status": "CERTIFIED_EXTREME",
+      "elapsed": 1.572,
+      "warnings": [
+        "technique profile cosine 0.983 with puzzle-820afd8d58b16becdb48 (production), same clue count"
+      ]
+    },
+    {
+      "id": "puzzle-af4491e25b3c55644dc8",
+      "puzzle": "045300090000020050000040030380900000009500010000000007070000180030200400006810000",
+      "solution": "645381792813729654297645831381972546729564318564138927972456183138297465456813279",
+      "clues": 24,
+      "seed": 26121203,
+      "minimumRequiredRating": 30.0,
+      "status": "CERTIFIED_EXTREME",
+      "elapsed": 1.483,
+      "warnings": [
+        "technique profile cosine 0.983 with puzzle-5cd814e24669234cc64f (production), same clue count",
+        "technique profile cosine 0.985 with puzzle-dd67a3a184af97f170c7 (selected), same clue count"
+      ]
+    },
+    {
+      "id": "puzzle-e3b5b9cd9c24885b8fa8",
+      "puzzle": "048000020000030900500200000020000004603001000010700800004000000030080091170603008",
+      "solution": "348159627762834915591276483927368154683541279415792836854917362236485791179623548",
+      "clues": 25,
+      "seed": 26121204,
+      "minimumRequiredRating": 30.0,
+      "status": "CERTIFIED_EXTREME",
+      "elapsed": 0.725,
+      "warnings": [
+        "technique profile cosine 0.986 with puzzle-fba1027eee1fe3122fba (production), same clue count",
+        "technique profile cosine 0.987 with puzzle-524d16c2bf8075ff51c8 (production), same clue count",
+        "technique profile cosine 0.984 with puzzle-fb17b24bdbcabe9ddaf4 (production), same clue count",
+        "technique profile cosine 0.983 with puzzle-02a53f2fc26a53518d3b (production), same clue count"
+      ]
+    },
+    {
+      "id": "puzzle-df2ec0933f7183a7099f",
+      "puzzle": "060030041000060003205000000000004090007350000400000205000000100020801906080900000",
+      "solution": "769235841841769523235418769352184697697352418418697235976523184523841976184976352",
+      "clues": 24,
+      "seed": 26121202,
+      "minimumRequiredRating": 30.0,
+      "status": "CERTIFIED_EXTREME",
+      "elapsed": 1.008,
+      "warnings": [
+        "technique profile cosine 0.986 with puzzle-01e0f299d0f4ae25a949 (production), same clue count",
+        "technique profile cosine 0.985 with puzzle-5dcea6f7b061a426c8a7 (production), same clue count"
+      ]
+    }
+  ],
+  "diversity": {
+    "selectedSameSolutionPairs": 0,
+    "minSameSolutionMaskDistance": null,
+    "selectedByRating": {
+      "30.0": 9,
+      "35.0": 1
+    }
+  },
+  "suitabilityCalibration": [
+    [
+      64.15,
+      35.0,
+      "CERTIFICATION_TIMEOUT",
+      null
+    ],
+    [
+      106.45,
+      30.0,
+      "CERTIFIED_EXTREME",
+      "CERTIFIED_EXTREME"
+    ],
+    [
+      62.416667,
+      35.0,
+      "CERTIFIED_EXTREME",
+      "CERTIFIED_EXTREME"
+    ],
+    [
+      106.45,
+      30.0,
+      "CERTIFIED_EXTREME",
+      "CERTIFIED_EXTREME"
+    ],
+    [
+      59.616667,
+      35.0,
+      "CERTIFICATION_TIMEOUT",
+      null
+    ],
+    [
+      106.3,
+      30.0,
+      "CERTIFIED_EXTREME",
+      "CERTIFIED_EXTREME"
+    ],
+    [
+      106.2,
+      30.0,
+      "CERTIFIED_EXTREME",
+      "CERTIFIED_EXTREME"
+    ],
+    [
+      106.2,
+      30.0,
+      "CERTIFICATION_TIMEOUT",
+      null
+    ],
+    [
+      106.1,
+      30.0,
+      "CERTIFIED_EXTREME",
+      "CERTIFIED_EXTREME"
+    ],
+    [
+      105.866667,
+      30.0,
+      "CERTIFIED_EXTREME",
+      "CERTIFIED_EXTREME"
+    ],
+    [
+      105.85,
+      30.0,
+      "CERTIFICATION_TIMEOUT",
+      null
+    ],
+    [
+      105.8,
+      30.0,
+      "CERTIFICATION_TIMEOUT",
+      null
+    ],
+    [
+      105.7,
+      30.0,
+      "CERTIFIED_EXTREME",
+      "CERTIFIED_EXTREME"
+    ],
+    [
+      105.35,
+      30.0,
+      "CERTIFIED_EXTREME",
+      "CERTIFIED_EXTREME"
+    ],
+    [
+      105.3,
+      30.0,
+      "CERTIFIED_EXTREME",
+      "CERTIFIED_EXTREME"
+    ]
+  ],
+  "note": "Research report. Selected candidates still need production-merge (fresh default certification)."
+}

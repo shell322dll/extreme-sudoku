@@ -1,0 +1,151 @@
+{
+  "kind": "phase9-merge-report",
+  "finishedAt": "2026-12-11T20:00:30Z",
+  "production": "data\\production\\puzzles.json",
+  "dryRun": false,
+  "archives": [
+    "data\\research\\extreme-plus10-20261211\\candidates.json"
+  ],
+  "runs": [
+    "data\\research\\extreme-plus10-20261211\\run-01"
+  ],
+  "merged": [
+    {
+      "id": "puzzle-f67e733d4e07061848df",
+      "status": "CERTIFIED_EXTREME",
+      "rating": 35.0,
+      "clues": 25,
+      "elapsed": 1.069
+    },
+    {
+      "id": "puzzle-e3b5b9cd9c24885b8fa8",
+      "status": "CERTIFIED_EXTREME",
+      "rating": 30.0,
+      "clues": 25,
+      "elapsed": 0.734
+    },
+    {
+      "id": "puzzle-df2ec0933f7183a7099f",
+      "status": "CERTIFIED_EXTREME",
+      "rating": 30.0,
+      "clues": 24,
+      "elapsed": 1.014
+    },
+    {
+      "id": "puzzle-4b6267ee88bc96d55080",
+      "status": "CERTIFIED_EXTREME",
+      "rating": 30.0,
+      "clues": 26,
+      "elapsed": 1.033
+    },
+    {
+      "id": "puzzle-54548c2d2cd928f954b0",
+      "status": "CERTIFIED_EXTREME",
+      "rating": 30.0,
+      "clues": 25,
+      "elapsed": 1.298
+    },
+    {
+      "id": "puzzle-ed9f14e8150e077d7a00",
+      "status": "CERTIFIED_EXTREME",
+      "rating": 30.0,
+      "clues": 25,
+      "elapsed": 1.309
+    },
+    {
+      "id": "puzzle-72eb40659e354479925a",
+      "status": "CERTIFIED_EXTREME",
+      "rating": 30.0,
+      "clues": 25,
+      "elapsed": 1.406
+    },
+    {
+      "id": "puzzle-dd67a3a184af97f170c7",
+      "status": "CERTIFIED_EXTREME",
+      "rating": 30.0,
+      "clues": 24,
+      "elapsed": 1.456
+    },
+    {
+      "id": "puzzle-af4491e25b3c55644dc8",
+      "status": "CERTIFIED_EXTREME",
+      "rating": 30.0,
+      "clues": 24,
+      "elapsed": 1.477
+    },
+    {
+      "id": "puzzle-2dd53b4252eb7a4b80ce",
+      "status": "CERTIFIED_EXTREME",
+      "rating": 30.0,
+      "clues": 23,
+      "elapsed": 1.567
+    }
+  ],
+  "skipped": [],
+  "backup": "data\\research\\extreme-plus10-20261211\\backups\\puzzles-20261211T195856Z-4bf19f3506ee.json",
+  "backupSha256": "4bf19f3506ee39f897d33da52bcd5633df27dcfe3e8bddac3dd88793d0b5f52b",
+  "written": true,
+  "existingIds": [
+    "puzzle-8135b404d3b503332e9c",
+    "puzzle-013d14af3a0bd6b8744e",
+    "puzzle-a09a352dcc84dcdb8891",
+    "puzzle-2f18d1cda53e2dc2d09d",
+    "puzzle-169e3cf1fd788f925816",
+    "puzzle-5c3d2f40b8f501ed33a4",
+    "puzzle-379996a393d2487a825e",
+    "puzzle-4d25537c3c9ee28b73d4",
+    "puzzle-b4a264beb7d058271b54",
+    "puzzle-01e0f299d0f4ae25a949",
+    "puzzle-e2dd592b66bae8aecba8",
+    "puzzle-af9212bc318c7ede6fb0",
+    "puzzle-5dcea6f7b061a426c8a7",
+    "puzzle-850c65afeca2d4566d7c",
+    "puzzle-61fb0cb3de6933283a10",
+    "puzzle-70dd876d8263b7ee8b97",
+    "puzzle-856010ad15250382b5d7",
+    "puzzle-4ba9b0fb15b0101cc20e",
+    "puzzle-25e91195097110eb6ecb",
+    "puzzle-402277f36b14d1f25b38",
+    "puzzle-8e2b144cecb50551d96b",
+    "puzzle-1f8654f0383f0475e8a9",
+    "puzzle-71baaef268ddb2a3f064",
+    "puzzle-fba1027eee1fe3122fba",
+    "puzzle-0880074738584f4bafaf",
+    "puzzle-5beac1e2be948e07ba0e",
+    "puzzle-820afd8d58b16becdb48",
+    "puzzle-ef75603e05a5a50595b3",
+    "puzzle-5cd814e24669234cc64f",
+    "puzzle-82d7ba971f8d1d590d21",
+    "puzzle-f435769013cf93d845d9",
+    "puzzle-44ce36d87f6b23932fd1",
+    "puzzle-524d16c2bf8075ff51c8",
+    "puzzle-815dbb405ed14ecaab8f",
+    "puzzle-a1a131614d6198c412fa",
+    "puzzle-c8f361de263cc6a7eb88",
+    "puzzle-178dda6a7a271cc89d94",
+    "puzzle-72ebea8bd07cdf09c006",
+    "puzzle-9a6b8032f50995f11a69",
+    "puzzle-0fac584e6069e48e8b30",
+    "puzzle-edd4e82fc7facf42bc3f",
+    "puzzle-d8cfcfeecffeb6d18285",
+    "puzzle-fb17b24bdbcabe9ddaf4",
+    "puzzle-9e0e600550621e398036",
+    "puzzle-c2c43bd181bc4151cb2e",
+    "puzzle-c5e583c43eb8668e92fa",
+    "puzzle-4926c3d01cb5552ef202",
+    "puzzle-02a53f2fc26a53518d3b",
+    "puzzle-84aa106cfcfb8099c210",
+    "puzzle-7eb7bcdadbbd09c7d6a4",
+    "puzzle-62555358b0ace5eefe6f",
+    "puzzle-ac4f3069cca33fecc1bc",
+    "puzzle-ae6206c866d41535f753",
+    "puzzle-dacdd2456a0034918d24",
+    "puzzle-58f395e2398d149f65ec",
+    "puzzle-492043b68948c157a848",
+    "puzzle-ad6965ee0571feafeff2",
+    "puzzle-0747fb4d247f7c3c1942"
+  ],
+  "existingFormatCanonical": false,
+  "total": 68,
+  "archiveUpdate": "done"
+}
